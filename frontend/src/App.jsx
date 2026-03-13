@@ -10,11 +10,14 @@ function App() {
   useEffect(() => {
     async function loadBowlers() {
       try {
+        // Prefer an explicit API base URL, then fall back to local backend.
+        const apiBaseUrl = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5039';
+
         // Ask the ASP.NET API for the filtered bowler list.
-        const response = await fetch('/api/bowlers');
+        const response = await fetch(`${apiBaseUrl}/api/bowlers`);
 
         if (!response.ok) {
-          throw new Error('Could not load bowlers from the server.');
+          throw new Error(`Could not load bowlers from the server (HTTP ${response.status}).`);
         }
 
         const data = await response.json();

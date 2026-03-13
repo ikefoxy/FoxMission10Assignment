@@ -11,15 +11,18 @@ builder.Services.AddCors(options =>
 {
     options.AddPolicy("FrontendOnly", policy =>
     {
-        policy.WithOrigins("http://localhost:5173")
+        policy.WithOrigins("http://localhost:5173", "http://localhost:5174", "http://localhost:5175")
             .AllowAnyHeader()
             .AllowAnyMethod();
     });
 });
 
+// Build an absolute path so the DB works even if dotnet is started from different folders.
+var dbPath = Path.GetFullPath(Path.Combine(builder.Environment.ContentRootPath, "..", "BowlingLeague.sqlite"));
+var connectionString = $"Data Source={dbPath}";
+
 // Point EF Core at the SQLite file included in this project repo.
-builder.Services.AddDbContext<BowlingLeagueContext>(options =>
-    options.UseSqlite(builder.Configuration.GetConnectionString("BowlingLeagueConnection")));
+builder.Services.AddDbContext<BowlingLeagueContext>(options => options.UseSqlite(connectionString));
 
 builder.Services.AddOpenApi();
 
